@@ -1,0 +1,414 @@
+
+==============================================================================
+FILE: README_KN.md
+==============================================================================
+# KundaFresh – Production Starter (Firebase)
+
+ಈ ಪ್ಯಾಕೇಜ್‌ನಲ್ಲಿ Customer, Admin, Shop ಮತ್ತು Rider ಗಾಗಿ ಪ್ರತ್ಯೇಕ HTML ಪುಟಗಳು ಹಾಗೂ CSS/JS ಫೋಲ್ಡರ್‌ಗಳಿವೆ.
+
+## Folder structure
+```
+KundaFresh_Production_Starter/
+├── index.html
+├── login.html
+├── admin.html
+├── shop.html
+├── rider.html
+├── manifest.json
+├── firestore.rules
+├── README_KN.md
+├── css/
+│   └── style.css
+└── js/
+    ├── firebase-config.js
+    ├── common.js
+    ├── customer.js
+    ├── login.js
+    ├── staff.js
+    ├── admin.js
+    ├── shop.js
+    └── rider.js
+```
+
+## Setup – ಕ್ರಮವಾಗಿ ಮಾಡಿ
+
+1. Firebase Console ನಲ್ಲಿ **KundaFresh ಗಾಗಿ ಹೊಸ project** ರಚಿಸಿ. HUDKO Reels project ಬಳಸಬೇಡಿ.
+2. Project settings → Your apps → Web app ರಚಿಸಿ. ಅಲ್ಲಿ ಸಿಗುವ config ಅನ್ನು `js/firebase-config.js` ಒಳಗೆ ಹಾಕಿ.
+3. Authentication → Sign-in method ನಲ್ಲಿ **Email/Password** ಮತ್ತು **Anonymous** enable ಮಾಡಿ.
+4. Firestore Database ರಚಿಸಿ.
+5. Firestore → Rules ನಲ್ಲಿ `firestore.rules` ಫೈಲ್‌ನ ಸಂಪೂರ್ಣ ನಿಯಮಗಳನ್ನು paste ಮಾಡಿ → Publish.
+6. Authentication → Users ನಲ್ಲಿ Admin, Shop, Rider ಗಾಗಿ ಮೂರು Email/Password users ರಚಿಸಿ.
+7. ಪ್ರತಿ user ರಚಿಸಿದ ನಂತರ ಅದರ UID copy ಮಾಡಿ. Firestore ನಲ್ಲಿ `users` collection ರಚಿಸಿ; Document ID ಆಗಿ UID ಬಳಸಿ. Document field:
+   - Admin user: `role` (string) = `admin`
+   - Shop user: `role` (string) = `shop`
+   - Rider user: `role` (string) = `rider`
+   ಈ role document ಅನ್ನು Admin SDK/Console ಮೂಲಕ ಮಾತ್ರ ಸೃಷ್ಟಿಸಿ. App ಮೂಲಕ role ಬದಲಾಯಿಸಲು ಅವಕಾಶ ಇಲ್ಲ.
+8. `js/common.js` ಒಳಗಿನ `ADMIN_WHATSAPP` ಅನ್ನು ನಿಮ್ಮ WhatsApp Business ಸಂಖ್ಯೆಗೆ ಬದಲಿಸಿ. ಉದಾ: `91` + 10 digit; `+`, space ಬೇಡ.
+9. ಎಲ್ಲಾ ಫೈಲ್‌ಗಳನ್ನು ಒಂದೇ project folder ನಲ್ಲಿ ಇಟ್ಟು Firebase Hosting / GitHub Pages ಮುಂತಾದ HTTPS hosting ಗೆ deploy ಮಾಡಿ. Firebase config ಮತ್ತು Auth authorized domain ಹೊಂದಿಸಿ.
+10. ಮೊದಲು test accounts ಮತ್ತು test orders ಮೂಲಕ ಪರೀಕ್ಷಿಸಿ; ನಂತರ ನಿಜವಾದ ಗ್ರಾಹಕರಿಗೆ ತೆರೆಯಿರಿ.
+
+## Important limitations / production hardening
+
+- Customer order history ಈ browser/device‌ನ anonymous Firebase session‌ಗೆ ಜೋಡಿಸಲಾಗಿದೆ. Browser data clear ಮಾಡಿದರೆ customer ಹಳೆಯ order history ಕಳೆದುಕೊಳ್ಳಬಹುದು. Cross-device phone OTP tracking ಇದರಲ್ಲಿ ಸೇರಿಲ್ಲ.
+- Online payment gateway, SMS/WhatsApp Business API notifications, product photos, delivery fee by distance, inventory deduction, cancellation/refund workflow ಈ starter‌ನಲ್ಲಿ ಇಲ್ಲ.
+- Firestore Rules ಮೂಲ role-based protection ನೀಡುತ್ತವೆ. ಆದರೆ price/total/item validation ಅನ್ನು productionಗೆ ಮುನ್ನ Cloud Functions/server-side transaction ಮೂಲಕ ಮರುಪರಿಶೀಲಿಸಿ; browser code ಅನ್ನು ನಂಬಿ ಹಣಕಾಸಿನ ಲೆಕ್ಕ ಮಾಡಬೇಡಿ.
+- Admin/Shop/Rider user ಗಳನ್ನು ಸಾರ್ವಜನಿಕವಾಗಿ register ಮಾಡಲು ಯಾವುದೇ signup page ಇಲ್ಲ.
+- Firebase API key ಸಾಮಾನ್ಯವಾಗಿ client config ಆಗಿರುತ್ತದೆ; ನಿಜವಾದ ರಕ್ಷಣೆ Firestore Rules, Auth, App Check ಮತ್ತು server-side validation. Rules publish ಮಾಡದೆ deploy ಮಾಡಬೇಡಿ.
+- WhatsApp ತೆರೆಯಲು browser popup ಅನುಮತಿ ಬೇಕಾಗಬಹುದು. WhatsApp order notification ಸ್ವಯಂಚಾಲಿತ server notification ಅಲ್ಲ; ಗ್ರಾಹಕರ device ನಿಂದ WhatsApp ತೆರೆಯುತ್ತದೆ.
+
+## Basic smoke test
+
+1. Customer page ತೆರೆದು Fish/Chicken products ಕಾಣುತ್ತಿವೆಯೇ ನೋಡಿ.
+2. Admin login ಮಾಡಿ product add, price update, stock off ಮಾಡಿ.
+3. Customer page refresh ಮಾಡಿ stock off product ಅಡಗಿದೆಯೇ ನೋಡಿ.
+4. Customer test order ಮಾಡಿ; Admin dashboard ನಲ್ಲಿ order ಕಾಣಬೇಕು.
+5. Shop login ಮಾಡಿ order ಅನ್ನು Ready for Pickup ಮಾಡಿ.
+6. Rider login ಮಾಡಿ Picked Up → Delivered ಮಾಡಿ.
+7. Customer page ನಲ್ಲಿ ಅದೇ browser‌ನ order status ಬದಲಾಗುತ್ತಿದೆಯೇ ನೋಡಿ.
+8. ಬೇರೆ browser/incognito ಮೂಲಕ customer order ಕಾಣಬಾರದು; staff pages login ಇಲ್ಲದೆ ತೆರೆಯಬಾರದು.
+
+**ಯಾವುದೇ software ಅನ್ನು “ಎಲ್ಲ ಪರಿಸ್ಥಿತಿಯಲ್ಲೂ bug ಇಲ್ಲ” ಎಂದು ಖಾತರಿ ಕೊಡಲು ಸಾಧ್ಯವಿಲ್ಲ. Live ಮಾಡುವ ಮೊದಲು ಮೇಲಿನ ಪರೀಕ್ಷೆ ಮತ್ತು Firebase Rules ಪರೀಕ್ಷೆ ಕಡ್ಡಾಯ.**
+
+
+==============================================================================
+FILE: admin.html
+==============================================================================
+<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KundaFresh Admin</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header class="top"><div><h1>⚙️ KundaFresh Admin</h1><small>Product, price, stock & orders</small></div><button class="btn light" id="logoutBtn">Logout</button></header>
+<main class="wrap"><section class="panel"><h2>ಹೊಸ ಉತ್ಪನ್ನ ಸೇರಿಸಿ</h2><label>Category</label><select id="pCat"><option value="fish">Fish</option><option value="chicken">Chicken</option></select><label>ಉತ್ಪನ್ನದ ಹೆಸರು</label><input id="pName" maxlength="80" placeholder="ಉದಾ: ಬಂಗುಡೆ / Bangude"><label>ತೂಕ / ವಿವರ</label><input id="pWeight" maxlength="100" placeholder="ಉದಾ: 500g cleaned"><label>ಬೆಲೆ (₹)</label><input id="pPrice" type="number" min="1" max="100000" step="1"><button class="btn full" id="addProductBtn">Save Product</button><p id="adminMsg" class="notice"></p></section>
+<h2>ಉತ್ಪನ್ನಗಳು & Stock</h2><div id="adminProducts"></div><h2>ಎಲ್ಲಾ ಆರ್ಡರ್‌ಗಳು</h2><div id="adminOrders"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="js/firebase-config.js"></script><script src="js/common.js"></script><script src="js/staff.js"></script><script src="js/admin.js"></script></body></html>
+
+==============================================================================
+FILE: css/style.css
+==============================================================================
+:root{--green:#00695c;--dark:#004d40;--orange:#ef6c00;--bg:#f3f7f6;--line:#dce5e2;--text:#172522;--muted:#64736f;--red:#c62828}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Kannada",sans-serif;padding-bottom:95px}
+.top{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:13px max(16px,calc((100% - 900px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 8px #0002}
+h1{font-size:1.25rem;margin:0}h2{font-size:1.15rem;margin:18px 0 10px}h3{margin:0 0 8px}small{opacity:.85}.wrap{max-width:900px;margin:auto;padding:14px}.narrow{max-width:440px;margin:8vh auto}.panel,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #183b3210}
+.hero{background:linear-gradient(120deg,#004d40,#008577);color:white;border-radius:16px;padding:22px;margin:12px 0}.hero h2{font-size:1.45rem;margin:0 0 5px}.hero p{margin:0}
+label{display:block;font-weight:650;font-size:.9rem;margin:11px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5d1;border-radius:9px;font:inherit;background:#fff;color:var(--text)}textarea{resize:vertical}
+.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.light{background:#ffffff;color:var(--dark)}.btn.orange{background:var(--orange)}.btn.outline{background:white;color:var(--green);border:1px solid var(--green)}.btn.full{width:100%;margin-top:14px}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.category{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:1.35rem;cursor:pointer}.category span{display:block;font-size:.85rem;font-weight:700}.category.active{border:2px solid var(--green);background:#e0f2f1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.row h2{margin:10px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.product{display:flex;flex-direction:column;gap:8px}.product h3{font-size:1.05rem}.price{font-size:1.1rem;color:var(--green);font-weight:800}.muted{color:var(--muted);font-size:.88rem}.tiny{font-size:.75rem}.cartbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,650px);background:var(--dark);color:white;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:8;box-shadow:0 5px 18px #0003}.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#0009;z-index:10;display:flex;align-items:flex-end;justify-content:center}.modalbox{position:relative;background:white;border-radius:18px 18px 0 0;width:min(100%,620px);max-height:92vh;overflow:auto;padding:20px}.x{position:absolute;right:14px;top:10px;border:0;background:#eee;border-radius:50%;font-size:1.4rem;width:35px;height:35px}.bill{font-weight:800;line-height:1.7;background:#eff8f5;padding:10px;border-radius:9px}.notice{min-height:20px;color:var(--red);font-size:.88rem}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#fff3cd;color:#795500;font-size:.75rem;font-weight:750}.pill.green{background:#d9f5e8;color:#075d3b}.pill.blue{background:#dceeff;color:#124b7b}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions .btn{flex:1}.line{border-top:1px solid var(--line);margin:10px 0}.track{margin-top:22px}.orderitem{padding:10px 0;border-bottom:1px solid var(--line)}.login{margin-top:10vh}
+@media(min-width:650px){.modal{align-items:center}.modalbox{border-radius:18px}.top{padding-left:max(20px,calc((100% - 900px)/2));padding-right:max(20px,calc((100% - 900px)/2))}}
+
+==============================================================================
+FILE: firestore.rules
+==============================================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(){ return request.auth != null; }
+    function staff(){ return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role(r){ return staff() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == r; }
+    function isStaff(){ return role('admin') || role('shop') || role('rider'); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /products/{id} {
+      allow read: if resource.data.active == true || role('admin');
+      allow create, update, delete: if role('admin');
+    }
+    match /orders/{id} {
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0
+        && request.resource.data.zone in ['Bagvadi - Hemmadi - Noojadi - Haklady','Kundapura - Koteshwara - Tekkatte']
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount > 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0;
+      allow read: if (signedIn() && resource.data.customerUid == request.auth.uid) || isStaff();
+      allow update: if role('admin')
+        || (role('shop') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) && request.resource.data.status == 'Ready for Pickup')
+        || (role('rider') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) && request.resource.data.status in ['Out for Delivery','Delivered']);
+      allow delete: if role('admin');
+    }
+  }
+}
+
+==============================================================================
+FILE: index.html
+==============================================================================
+<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#00695c"><title>KundaFresh | ಕುಂದಾಪುರದ ತಾಜಾ ಡೆಲಿವರಿ</title>
+  <link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><div><h1>🐟 KundaFresh</h1><small>ಕುಂದಾಪುರದ ತಾಜಾ ಮೀನು & ಚಿಕನ್ ಡೆಲಿವರಿ</small></div><a class="btn light" href="login.html">Staff Login</a></header>
+<main class="wrap">
+  <section class="hero"><h2>ತಾಜಾತನ ನಿಮ್ಮ ಮನೆ ಬಾಗಿಲಿಗೆ</h2><p>ಬೆಳಿಗ್ಗೆ 7:00 – 10:30 | ಆಯ್ದ ಸೇವಾ ವಲಯಗಳಲ್ಲಿ</p></section>
+  <section class="panel">
+    <label for="zoneSelect">📍 ನಿಮ್ಮ ಏರಿಯಾ ಆಯ್ಕೆ ಮಾಡಿ</label>
+    <select id="zoneSelect">
+      <option value="Bagvadi - Hemmadi - Noojadi - Haklady">ಬಗ್ವಾಡಿ – ಹೆಮ್ಮಾಡಿ – ನೂಜಾಡಿ – ಹಕ್ಲಾಡಿ</option>
+      <option value="Kundapura - Koteshwara - Tekkatte">ಕುಂದಾಪುರ – ಕೋಟೇಶ್ವರ – ತೆಕ್ಕಟ್ಟೆ</option>
+      <option value="Wondse - Chittur - Kollur" disabled>ವಂಡ್ಸೆ – ಚಿತ್ತೂರು – ಕೊಲ್ಲೂರು (ಶೀಘ್ರದಲ್ಲೇ)</option>
+      <option value="Trasi - Maravanthe - Byndoor" disabled>ತ್ರಾಸಿ – ಮರವಂತೆ – ಬೈಂದೂರು (ಶೀಘ್ರದಲ್ಲೇ)</option>
+    </select>
+  </section>
+  <nav class="categories">
+    <button class="category active" data-cat="fish">🐟<span>ತಾಜಾ ಮೀನು</span></button>
+    <button class="category" data-cat="chicken">🍗<span>ಚಿಕನ್</span></button>
+  </nav>
+  <div class="row"><h2 id="catalogTitle">ಇವತ್ತಿನ ತಾಜಾ ಮೀನು</h2><button class="btn outline" id="refreshBtn">Refresh</button></div>
+  <div id="productList" class="grid"><p class="muted">ಉತ್ಪನ್ನಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</p></div>
+  <section class="panel track"><h3>📦 ನನ್ನ ಆರ್ಡರ್‌ಗಳು</h3><p class="muted">ಈ ಸಾಧನದಿಂದ ಮಾಡಿದ ಆರ್ಡರ್‌ಗಳ ಸ್ಥಿತಿಯನ್ನು ಇಲ್ಲಿ ನೋಡಬಹುದು.</p><div id="myOrders">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</div></section>
+</main>
+<div id="cartBar" class="cartbar hidden"><div><b id="cartCount">0 Items</b><br><span id="cartTotal">₹0</span></div><button class="btn orange" id="checkoutBtn">Checkout →</button></div>
+<div id="checkoutModal" class="modal hidden"><div class="modalbox"><button class="x" data-close="checkoutModal">×</button><h2>ಆರ್ಡರ್ ವಿವರ</h2><div id="cartSummary"></div>
+<label>ನಿಮ್ಮ ಹೆಸರು</label><input id="custName" maxlength="70" autocomplete="name">
+<label>ಮೊಬೈಲ್ ನಂಬರ್</label><input id="custPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 ಅಂಕಿಯ ನಂಬರ್">
+<label>ವಿಳಾಸ / ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್</label><textarea id="custAddress" rows="3" maxlength="350"></textarea>
+<label>ಕಟಿಂಗ್ ಸೂಚನೆ (ಐಚ್ಛಿಕ)</label><textarea id="orderNote" rows="2" maxlength="250"></textarea>
+<p id="billSummary" class="bill"></p><button class="btn full" id="placeOrderBtn">ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ</button><p class="tiny muted">ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿದ ನಂತರ WhatsApp ತೆರೆಯುತ್ತದೆ.</p></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script><script src="js/common.js"></script><script src="js/customer.js"></script>
+</body></html>
+
+==============================================================================
+FILE: js/admin.js
+==============================================================================
+function initAdmin(){
+ db.collection("products").orderBy("name").onSnapshot(s=>{
+  const el=document.getElementById("adminProducts");
+  el.innerHTML=s.docs.map(d=>{const p=d.data();return `<div class="card"><b>${esc(p.name)}</b> <span class="pill">${esc(p.category)}</span><p class="muted">${esc(p.weightInfo||"")}</p><div class="row"><input type="number" min="1" max="100000" id="price-${d.id}" value="${Number(p.price)}" style="max-width:130px"><span>${p.inStock?"In Stock":"Out of Stock"}</span></div><div class="actions"><button class="btn" data-price="${d.id}">Update Price</button><button class="btn orange" data-stock="${d.id}" data-next="${!p.inStock}">${p.inStock?"Out of Stock":"In Stock"}</button><button class="btn" data-active="${d.id}" data-next="${!p.active}">${p.active?"Deactivate":"Activate"}</button></div></div>`;}).join("")||"<p class='muted'>ಉತ್ಪನ್ನಗಳಿಲ್ಲ.</p>";
+ },e=>showMessage("adminMsg",e.message));
+ db.collection("orders").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
+  document.getElementById("adminOrders").innerHTML=s.docs.map(d=>{const o=d.data();return `<div class="card"><div class="row"><b>${esc(o.customerName)} · ${esc(o.phone)}</b>${statusPill(o.status)}</div><p class="muted">${esc(o.zone)} | ${esc(o.address)}</p><p>${(o.items||[]).map(i=>`${esc(i.name)} (${esc(i.cut)}) × ${i.qty}`).join(", ")}</p><b>${money(o.totalAmount)}</b><div class="actions"><button class="btn" data-order="${d.id}" data-status="Sent to Shop">Send to Shop</button><button class="btn orange" data-order="${d.id}" data-status="Out for Delivery">Out for Delivery</button><button class="btn" data-order="${d.id}" data-status="Delivered">Delivered</button></div></div>`;}).join("")||"<p class='muted'>ಇನ್ನೂ ಆರ್ಡರ್ ಇಲ್ಲ.</p>";
+ },e=>showMessage("adminMsg",e.message));
+}
+document.getElementById("addProductBtn").onclick=async()=>{
+ const category=document.getElementById("pCat").value,name=document.getElementById("pName").value.trim(),weightInfo=document.getElementById("pWeight").value.trim(),price=Number(document.getElementById("pPrice").value);
+ if(!name||!Number.isFinite(price)||price<=0||price>100000){showMessage("adminMsg","ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ ಬೆಲೆ ನಮೂದಿಸಿ.");return;}
+ try{await db.collection("products").add({category,name,weightInfo,price,inStock:true,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById("pName").value="";document.getElementById("pWeight").value="";document.getElementById("pPrice").value="";showMessage("adminMsg","ಉತ್ಪನ್ನ ಸೇರಿಸಲಾಗಿದೆ.");}catch(e){showMessage("adminMsg",e.message);}
+};
+document.getElementById("adminProducts").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;try{
+ if(b.dataset.price){const v=Number(document.getElementById("price-"+b.dataset.price).value);if(v<=0||v>100000)throw Error("Invalid price");await db.collection("products").doc(b.dataset.price).update({price:v});}
+ if(b.dataset.stock)await db.collection("products").doc(b.dataset.stock).update({inStock:b.dataset.next==="true"});
+ if(b.dataset.active)await db.collection("products").doc(b.dataset.active).update({active:b.dataset.next==="true"});
+ }catch(err){alert(err.message);}
+});
+document.getElementById("adminOrders").addEventListener("click",async e=>{const b=e.target.closest("[data-order]");if(!b)return;try{await db.collection("orders").doc(b.dataset.order).update({status:b.dataset.status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(err){alert(err.message);}});
+const adminWait=setInterval(()=>{if(staffRole==="admin"){clearInterval(adminWait);initAdmin();}},250);
+
+==============================================================================
+FILE: js/common.js
+==============================================================================
+const ACTIVE_ZONES = [
+ "Bagvadi - Hemmadi - Noojadi - Haklady",
+ "Kundapura - Koteshwara - Tekkatte"
+];
+const DELIVERY_FEE = 30, FREE_DELIVERY_MIN = 399;
+// ನಿಮ್ಮ ಅಧಿಕೃತ WhatsApp Business ನಂಬರ್ country code ಸಹಿತ, + ಅಥವಾ space ಇಲ್ಲದೆ ಹಾಕಿ.
+const ADMIN_WHATSAPP = "91XXXXXXXXXX";
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
+function showMessage(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg;}
+function statusPill(status){let cls=status==="Delivered"?"green":status==="Ready for Pickup"?"green":status==="Out for Delivery"?"blue":"";return `<span class="pill ${cls}">${esc(status)}</span>`;}
+function closeModal(id){document.getElementById(id)?.classList.add("hidden");}
+document.addEventListener("click",e=>{const id=e.target?.dataset?.close;if(id)closeModal(id);});
+
+
+==============================================================================
+FILE: js/customer.js
+==============================================================================
+let products=[], cart=[], selectedCategory="fish", customerUid=null, productUnsub=null, ordersUnsub=null;
+const productList=document.getElementById("productList");
+auth.signInAnonymously().then(async cred=>{
+ customerUid=cred.user.uid;
+ loadProducts(); loadMyOrders();
+}).catch(err=>{productList.innerHTML=`<div class="card">Login/session error: ${esc(err.message)}</div>`;});
+function loadProducts(){
+ if(productUnsub)productUnsub();
+ productUnsub=db.collection("products").where("active","==",true).onSnapshot(snap=>{
+  products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();
+ },err=>productList.innerHTML=`<div class="card">Products load ಆಗಲಿಲ್ಲ: ${esc(err.message)}</div>`);
+}
+function renderProducts(){
+ const list=products.filter(p=>p.category===selectedCategory&&p.inStock===true);
+ if(!list.length){productList.innerHTML='<div class="card muted">ಈ ವಿಭಾಗದಲ್ಲಿ ಸದ್ಯಕ್ಕೆ ಸ್ಟಾಕ್ ಇಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಪ್ರಯತ್ನಿಸಿ.</div>';return;}
+ productList.innerHTML=list.map(p=>`<article class="card product"><div><h3>${esc(p.name)}</h3><div class="muted">${esc(p.weightInfo||"")}</div><div class="price">${money(p.price)}</div></div>
+ <label>ಕಟಿಂಗ್ ಆಯ್ಕೆ</label><select id="cut-${p.id}"><option value="Curry Cut">Curry Cut (ಸಾರಿಗೆ)</option><option value="Fry Cut">Fry Cut (ಫ್ರೈ)</option><option value="Whole Cleaned">Whole Cleaned</option></select>
+ <button class="btn addBtn" data-id="${p.id}">+ Cart‌ಗೆ ಸೇರಿಸಿ</button></article>`).join("");
+}
+document.querySelectorAll(".category").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));b.classList.add("active");selectedCategory=b.dataset.cat;document.getElementById("catalogTitle").textContent=selectedCategory==="fish"?"ಇವತ್ತಿನ ತಾಜಾ ಮೀನು":"ತಾಜಾ ಚಿಕನ್";renderProducts();}));
+productList.addEventListener("click",e=>{const b=e.target.closest(".addBtn");if(!b)return;const p=products.find(x=>x.id===b.dataset.id);if(!p||!p.inStock)return;const cut=document.getElementById("cut-"+p.id).value;const old=cart.find(x=>x.id===p.id&&x.cut===cut);if(old)old.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price),cut,qty:1});renderCart();});
+document.getElementById("refreshBtn").onclick=loadProducts;
+function renderCart(){const qty=cart.reduce((s,x)=>s+x.qty,0),sub=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById("cartBar").classList.toggle("hidden",!qty);document.getElementById("cartCount").textContent=qty+" Items";document.getElementById("cartTotal").textContent=money(sub);}
+document.getElementById("checkoutBtn").onclick=()=>{
+ if(!cart.length)return;
+ const sub=cart.reduce((s,x)=>s+x.price*x.qty,0),fee=sub>=FREE_DELIVERY_MIN?0:DELIVERY_FEE;
+ document.getElementById("cartSummary").innerHTML=cart.map((x,i)=>`<div class="orderitem row"><span>${esc(x.name)} (${esc(x.cut)})<br><small>${money(x.price)} × ${x.qty}</small></span><span>${money(x.price*x.qty)} <button class="btn outline" data-remove="${i}">−</button><button class="btn outline" data-add="${i}">+</button></span></div>`).join("");
+ document.getElementById("billSummary").textContent=`Subtotal ${money(sub)} + Delivery ${fee?money(fee):"FREE"} = Total ${money(sub+fee)}`;
+ document.getElementById("checkoutModal").classList.remove("hidden");
+};
+document.getElementById("cartSummary").addEventListener("click",e=>{if(e.target.dataset.remove!==undefined){const i=+e.target.dataset.remove;cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);if(!cart.length){closeModal("checkoutModal");}else document.getElementById("checkoutBtn").click();renderCart();}if(e.target.dataset.add!==undefined){cart[+e.target.dataset.add].qty++;document.getElementById("checkoutBtn").click();renderCart();}});
+document.getElementById("placeOrderBtn").onclick=async()=>{
+ const btn=document.getElementById("placeOrderBtn");if(btn.disabled)return;
+ const name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.replace(/\D/g,""),address=document.getElementById("custAddress").value.trim(),note=document.getElementById("orderNote").value.trim(),zone=document.getElementById("zoneSelect").value;
+ if(!name||!/^[6-9]\d{9}$/.test(phone)||!address){alert("ಸರಿಯಾದ ಹೆಸರು, 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.");return;}
+ if(!ACTIVE_ZONES.includes(zone)){alert("ಈ ಪ್ರದೇಶದಲ್ಲಿ ಸೇವೆ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ.");return;}
+ if(!cart.length)return;
+ btn.disabled=true;btn.textContent="ಆರ್ಡರ್ ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…";
+ try{
+  const safeItems=cart.map(x=>({productId:x.id,name:x.name,price:x.price,cut:x.cut,qty:x.qty}));
+  const subtotal=safeItems.reduce((s,x)=>s+x.price*x.qty,0),delivery=subtotal>=FREE_DELIVERY_MIN?0:DELIVERY_FEE,total=subtotal+delivery;
+  const ref=await db.collection("orders").add({customerUid,customerName:name,phone,address,note,zone,items:safeItems,subTotal:subtotal,deliveryCharge:delivery,totalAmount:total,status:"Pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const lines=safeItems.map((x,i)=>`${i+1}. ${x.name} (${x.cut}) x${x.qty} = ₹${x.price*x.qty}`).join("\n");
+  const msg=`KundaFresh Order\nOrder ID: ${ref.id}\nName: ${name}\nPhone: ${phone}\nZone: ${zone}\nAddress: ${address}\nItems:\n${lines}\nDelivery: ₹${delivery}\nTotal: ₹${total}\nNote: ${note}`;
+  cart=[];renderCart();closeModal("checkoutModal");loadMyOrders();
+  if(/^91\d{10}$/.test(ADMIN_WHATSAPP)){window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");}
+  else alert("ಆರ್ಡರ್ ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ. Admin WhatsApp ನಂಬರ್ ಇನ್ನೂ ಸೆಟ್ ಮಾಡಿಲ್ಲ. Order ID: "+ref.id);
+  alert("ಆರ್ಡರ್ ದಾಖಲಾಗಿದೆ. Order ID: "+ref.id);
+ }catch(err){alert("ಆರ್ಡರ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: "+err.message);}
+ finally{btn.disabled=false;btn.textContent="ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ";}
+};
+function loadMyOrders(){
+ if(ordersUnsub)ordersUnsub();
+ ordersUnsub=db.collection("orders").where("customerUid","==",customerUid).onSnapshot(s=>{
+  const el=document.getElementById("myOrders");
+  if(s.empty){el.innerHTML='<p class="muted">ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್ ಇಲ್ಲ.</p>';return;}
+  const docs=s.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
+  el.innerHTML=docs.map(d=>{const o=d.data();return `<div class="orderitem"><b>Order #${d.id.slice(0,8).toUpperCase()}</b> ${statusPill(o.status)}<br><small>${esc(o.zone)} · ${money(o.totalAmount)}</small><br><small>${(o.items||[]).map(i=>esc(i.name)+" × "+i.qty).join(", ")}</small></div>`;}).join("");
+ },e=>document.getElementById("myOrders").textContent="Order history error: "+e.message);
+}
+
+
+==============================================================================
+FILE: js/firebase-config.js
+==============================================================================
+/* Firebase Console > Project settings > Your apps ನಲ್ಲಿ ಸಿಗುವ ನಿಮ್ಮದೇ config ಹಾಕಿ.
+   ಈ starter project ಗಾಗಿ ಪ್ರತ್ಯೇಕ Firebase Project ರಚಿಸಿ. */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_FIREBASE_APP_ID"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+
+==============================================================================
+FILE: js/login.js
+==============================================================================
+document.getElementById("loginBtn").onclick=async()=>{
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ const btn=document.getElementById("loginBtn");btn.disabled=true;showMessage("loginMessage","ಲಾಗಿನ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…");
+ try{
+  const cred=await auth.signInWithEmailAndPassword(email,password);
+  const snap=await db.collection("users").doc(cred.user.uid).get();
+  if(!snap.exists)throw new Error("ಈ ಖಾತೆಗೆ staff role ಸೆಟ್ ಆಗಿಲ್ಲ. Firebase users collection ಪರಿಶೀಲಿಸಿ.");
+  const role=snap.data().role;
+  const routes={admin:"admin.html",shop:"shop.html",rider:"rider.html"};
+  if(!routes[role])throw new Error("ಅಮಾನ್ಯ staff role.");
+  location.href=routes[role];
+ }catch(e){showMessage("loginMessage",e.message);await auth.signOut();}
+ finally{btn.disabled=false;}
+};
+
+==============================================================================
+FILE: js/rider.js
+==============================================================================
+let riderUnsub=null;
+function loadRider(){
+ const zone=document.getElementById("riderZone").value;if(riderUnsub)riderUnsub();
+ riderUnsub=db.collection("orders").where("zone","==",zone).onSnapshot(s=>{
+  const rows=s.docs.filter(d=>["Ready for Pickup","Out for Delivery"].includes(d.data().status));
+  document.getElementById("riderOrders").innerHTML=rows.map(d=>{const o=d.data();return `<div class="card"><div class="row"><b>${esc(o.customerName)}</b>${statusPill(o.status)}</div><p>📞 ${esc(o.phone)}</p><p>🏠 ${esc(o.address)}</p><p>${(o.items||[]).map(i=>esc(i.name)+" × "+i.qty).join(", ")}</p><b>Collect: ${money(o.totalAmount)}</b><div class="actions"><a class="btn" href="tel:${encodeURIComponent(o.phone)}">Call</a><a class="btn outline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}">Map</a>${o.status==="Ready for Pickup"?`<button class="btn orange" data-pick="${d.id}">Picked Up</button>`:`<button class="btn" data-deliver="${d.id}">Delivered</button>`}</div></div>`;}).join("")||"<div class='card muted'>ಈ Zone‌ನಲ್ಲಿ ಈಗ Delivery ಇಲ್ಲ.</div>";
+ },e=>document.getElementById("riderOrders").textContent=e.message);
+}
+document.getElementById("riderZone").onchange=loadRider;
+document.getElementById("riderOrders").addEventListener("click",async e=>{const p=e.target.closest("[data-pick]"),d=e.target.closest("[data-deliver]");try{if(p)await db.collection("orders").doc(p.dataset.pick).update({status:"Out for Delivery",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});if(d&&confirm("ಹಣ ಪಡೆದು ಆರ್ಡರ್ ತಲುಪಿಸಿದ್ದೀರಾ?"))await db.collection("orders").doc(d.dataset.deliver).update({status:"Delivered",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(err){alert(err.message);}});
+const riderWait=setInterval(()=>{if(staffRole==="rider"){clearInterval(riderWait);loadRider();}},250);
+
+==============================================================================
+FILE: js/shop.js
+==============================================================================
+let shopUnsub=null;
+function loadShop(){
+ const zone=document.getElementById("shopZone").value;if(shopUnsub)shopUnsub();
+ shopUnsub=db.collection("orders").where("zone","==",zone).onSnapshot(s=>{
+  const rows=s.docs.filter(d=>["Pending","Sent to Shop"].includes(d.data().status));
+  document.getElementById("shopOrders").innerHTML=rows.map(d=>{const o=d.data();return `<div class="card"><div class="row"><b>Order #${d.id.slice(0,8).toUpperCase()}</b>${statusPill(o.status)}</div><p><b>${esc(o.customerName)}</b> · ${esc(o.phone)}</p>${(o.items||[]).map(i=>`<div class="orderitem">${esc(i.name)} — <b>${esc(i.cut)}</b> · Qty ${i.qty}</div>`).join("")}<button class="btn full" data-ready="${d.id}">✅ Cutting & Packing Ready</button></div>`;}).join("")||"<div class='card muted'>ಈ Zone‌ನಲ್ಲಿ ತಯಾರಿಸಬೇಕಾದ ಆರ್ಡರ್ ಇಲ್ಲ.</div>";
+ },e=>document.getElementById("shopOrders").textContent=e.message);
+}
+document.getElementById("shopZone").onchange=loadShop;
+document.getElementById("shopOrders").addEventListener("click",async e=>{const b=e.target.closest("[data-ready]");if(!b)return;try{await db.collection("orders").doc(b.dataset.ready).update({status:"Ready for Pickup",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(err){alert(err.message);}});
+const shopWait=setInterval(()=>{if(staffRole==="shop"){clearInterval(shopWait);loadShop();}},250);
+
+==============================================================================
+FILE: js/staff.js
+==============================================================================
+let currentStaff=null,staffRole=null;
+auth.onAuthStateChanged(async user=>{
+ if(!user){location.replace("login.html");return;}
+ try{
+  const snap=await db.collection("users").doc(user.uid).get();
+  if(!snap.exists)throw new Error("Staff profile not found");
+  currentStaff=user;staffRole=snap.data().role;
+  const page=location.pathname.split("/").pop();
+  const allowed={admin:"admin",shop:"shop",rider:"rider"};
+  if(allowed[page]!==staffRole){location.replace(({admin:"admin.html",shop:"shop.html",rider:"rider.html"})[staffRole]||"login.html");}
+ }catch(e){alert(e.message);await auth.signOut();location.replace("login.html");}
+});
+document.getElementById("logoutBtn")?.addEventListener("click",()=>auth.signOut().then(()=>location.replace("login.html")));
+
+==============================================================================
+FILE: login.html
+==============================================================================
+<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KundaFresh Staff Login</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header class="top"><h1>⚙️ KundaFresh Staff</h1><a class="btn light" href="index.html">Customer App</a></header>
+<main class="narrow panel login"><h2>Staff Login</h2><p class="muted">Admin / Shop / Rider ಖಾತೆ ಬಳಸಿ ಲಾಗಿನ್ ಆಗಿ.</p>
+<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn" class="btn full">Login</button><p id="loginMessage" class="notice"></p></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="js/firebase-config.js"></script><script src="js/common.js"></script><script src="js/login.js"></script></body></html>
+
+==============================================================================
+FILE: manifest.json
+==============================================================================
+{
+  "name": "KundaFresh - Kundapura Fresh Delivery",
+  "short_name": "KundaFresh",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#00695c"
+}
+
+==============================================================================
+FILE: rider.html
+==============================================================================
+<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KundaFresh Rider</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header class="top"><div><h1>🛵 KundaFresh Rider</h1><small>Delivery Dashboard</small></div><button class="btn light" id="logoutBtn">Logout</button></header>
+<main class="wrap"><section class="panel"><label>ನಿಮ್ಮ Delivery Zone</label><select id="riderZone"><option>Bagvadi - Hemmadi - Noojadi - Haklady</option><option>Kundapura - Koteshwara - Tekkatte</option></select></section><h2>ಡೆಲಿವರಿ ಆರ್ಡರ್‌ಗಳು</h2><div id="riderOrders"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="js/firebase-config.js"></script><script src="js/common.js"></script><script src="js/staff.js"></script><script src="js/rider.js"></script></body></html>
+
+==============================================================================
+FILE: shop.html
+==============================================================================
+<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KundaFresh Shop</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header class="top"><div><h1>🔪 KundaFresh Shop</h1><small>Cutting & Packing</small></div><button class="btn light" id="logoutBtn">Logout</button></header>
+<main class="wrap"><section class="panel"><label>ನಿಮ್ಮ ಅಂಗಡಿ Zone</label><select id="shopZone"><option>Bagvadi - Hemmadi - Noojadi - Haklady</option><option>Kundapura - Koteshwara - Tekkatte</option></select></section><h2>ತಯಾರಿಸಬೇಕಾದ ಆರ್ಡರ್‌ಗಳು</h2><div id="shopOrders"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="js/firebase-config.js"></script><script src="js/common.js"></script><script src="js/staff.js"></script><script src="js/shop.js"></script></body></html>
